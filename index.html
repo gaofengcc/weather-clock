@@ -7,24 +7,185 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="weather-clock">
-    <div class="wc-clock-section">
-        <div class="wc-date" id="wc-date"></div>
-        <div class="wc-flip-clock" id="flip-clock"></div>
-    </div>
-    <div class="wc-weather-row">
-        <div class="wc-current-tile" id="wc-current">
-            <div class="wc-loading">加载天气中...</div>
+<div class="app">
+    <div class="weather-header">
+        <div class="header-left">
+            <h1 class="weather-title">天气时钟</h1>
+            <nav class="header-tabs" id="header-tabs">
+                <button class="header-tab active" data-tab="weather">天气时钟</button>
+                <button class="header-tab" data-tab="ha">HA控制</button>
+            </nav>
         </div>
-        <div class="wc-forecast-grid" id="wc-forecast">
-            <div class="wc-loading">加载预报中...</div>
+        <button class="gear-btn" id="settings-btn" title="设置">⚙️</button>
+    </div>
+    <main class="dashboard" id="weather-container">
+        <div class="weather-page weather-clock">
+            <div class="wc-clock-section">
+                <div class="wc-date" id="wc-date"></div>
+                <div class="wc-flip-clock" id="flip-clock"></div>
+            </div>
+            <div class="wc-weather-row">
+                <div class="wc-current-tile" id="wc-current">
+                    <div class="wc-loading">加载天气中...</div>
+                </div>
+                <div class="wc-forecast-grid" id="wc-forecast">
+                    <div class="wc-loading">加载预报中...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div class="ha-control-section" id="ha-control-section" style="display:none">
+        <h2 class="ha-control-title">智能设备</h2>
+        <div id="ha-control-container"></div>
+    </div>
+</div>
+
+<!-- 设置面板 -->
+<div class="settings-overlay" id="settings-overlay"></div>
+<div class="settings-drawer" id="settings-drawer">
+    <div class="settings-header">
+        <span class="settings-header-title">设置</span>
+        <button class="settings-close-btn" id="settings-close-btn">✕</button>
+    </div>
+    <div class="settings-tabs">
+        <button class="settings-tab active" data-stab="ha">HA 配置</button>
+        <button class="settings-tab" data-stab="about">关于</button>
+    </div>
+    <div class="settings-content">
+        <div class="settings-tab-page active" id="stab-ha">
+            <div class="settings-group">
+                <label class="settings-label">HA 服务器地址</label>
+                <input class="settings-input" id="ha-url" type="text" placeholder="http://192.168.100.5:8123">
+            </div>
+            <div class="settings-group">
+                <label class="settings-label">长期访问令牌</label>
+                <input class="settings-input" id="ha-token" type="password" placeholder="输入 HA 令牌">
+            </div>
+            <button class="settings-btn" id="ha-test-btn">测试连接</button>
+            <div id="ha-test-result" class="settings-result"></div>
+            <div id="ha-entities-section" style="display:none">
+                <div class="settings-group">
+                    <label class="settings-label">选择要控制的设备</label>
+                </div>
+                <div id="ha-entities-list" class="entities-list"></div>
+                <div class="settings-group">
+                    <label class="settings-label">高级模式 — 手动添加实体 ID</label>
+                    <div class="settings-row">
+                        <input class="settings-input" id="ha-manual-entity" type="text" placeholder="climate.bedroom_ac">
+                        <button class="settings-btn settings-btn-sm" id="ha-add-entity-btn">添加</button>
+                    </div>
+                </div>
+                <div class="settings-group">
+                    <button class="settings-btn settings-btn-primary" id="ha-save-btn">保存配置</button>
+                    <button class="settings-btn settings-btn-danger" id="ha-clear-btn" style="margin-top:8px">清除配置</button>
+                </div>
+            </div>
+        </div>
+        <div class="settings-tab-page" id="stab-about">
+            <div class="settings-group">
+                <p style="color:var(--text-dim);font-size:14px;line-height:1.8">
+                    <strong style="color:var(--text)">天气时钟</strong><br>
+                    版本 1.0.0<br><br>
+                    纯静态天气时钟看板，支持 Home Assistant 设备控制。<br><br>
+                    <span style="font-size:12px">天气数据来源：Open-Meteo<br>
+                    🛜 无需后端，丢到任何 HTTP 服务器即可运行。</span>
+                </p>
+            </div>
         </div>
     </div>
 </div>
+
 <script src="js/utils.js"></script>
 <script src="js/weather.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/settings.js"></script>
 <script>
+document.addEventListener('DOMContentLoaded', () => {
     initWeatherPage();
+    initSettings();
+    initHaControl();
+    initHeaderTabs();
+});
+
+// =========================================
+// 顶部 Tab 切换：天气时钟 / HA控制
+// =========================================
+function initHeaderTabs() {
+    const tabs = document.querySelectorAll('.header-tab');
+    const weatherContainer = document.getElementById('weather-container');
+    const haSection = document.getElementById('ha-control-section');
+    const haTab = document.querySelector('.header-tab[data-tab="ha"]');
+
+    // 检查 HA 是否有配置
+    function checkHaConfig() {
+        try {
+            const raw = localStorage.getItem('databoard_ha_config');
+            if (!raw) return false;
+            const cfg = JSON.parse(raw);
+            return !!(cfg.url && cfg.token && cfg.entities && cfg.entities.length > 0);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function updateHaTabVisibility() {
+        if (!haTab) return;
+        if (checkHaConfig()) {
+            haTab.disabled = false;
+            haTab.style.display = '';
+        } else {
+            haTab.disabled = true;
+            haTab.style.display = 'none';
+            // 如果当前在 HA tab，切回天气
+            if (haTab.classList.contains('active')) {
+                switchTab('weather');
+            }
+        }
+    }
+
+    function switchTab(tabId) {
+        tabs.forEach(t => t.classList.remove('active'));
+        const activeTab = document.querySelector(`.header-tab[data-tab="${tabId}"]`);
+        if (activeTab) activeTab.classList.add('active');
+
+        if (tabId === 'weather') {
+            weatherContainer.style.display = '';
+            haSection.style.display = 'none';
+        } else {
+            weatherContainer.style.display = 'none';
+            haSection.style.display = 'block';
+        }
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            if (tab.disabled) return;
+            switchTab(tab.dataset.tab);
+        });
+    });
+
+    // 初始状态：检查 HA 配置，如果无配置隐藏 HA tab
+    updateHaTabVisibility();
+
+    // HA 配置保存后重新检查（通过自定义事件或定时器）
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'databoard_ha_config') {
+            updateHaTabVisibility();
+            if (checkHaConfig()) {
+                // 重新初始化 HA 控制
+                if (window.initHaControl) {
+                    if (window.haPollTimer) clearInterval(window.haPollTimer);
+                    window.haPollTimer = null;
+                    initHaControl();
+                }
+            }
+        }
+    });
+
+    // 暴露 updateHaTabVisibility 以便 settings.js 保存后调用
+    window.updateHaTabVisibility = updateHaTabVisibility;
+    window.switchHeaderTab = switchTab;
+}
 </script>
 </body>
 </html>
