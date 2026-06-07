@@ -61,6 +61,10 @@
                 <label class="settings-label">长期访问令牌</label>
                 <input class="settings-input" id="ha-token" type="password" placeholder="输入 HA 令牌">
             </div>
+            <div class="settings-group">
+                <button class="settings-btn settings-btn-secondary" id="ha-pair-btn">📱 扫码配对</button>
+                <div style="font-size:11px;color:var(--text-dim);margin-top:6px">如触摸屏不便输入，可用此功能让手机扫码配置</div>
+            </div>
             <button class="settings-btn" id="ha-test-btn">测试连接</button>
             <div id="ha-test-result" class="settings-result"></div>
             <div id="ha-entities-section" style="display:none">
@@ -95,6 +99,42 @@
     </div>
 </div>
 
+<!-- 配对弹窗 -->
+<div class="pair-overlay" id="pair-overlay" style="display:none">
+    <div class="pair-container">
+        <div class="pair-header">
+            <span class="pair-title">📱 扫码配对</span>
+            <button class="pair-close-btn" id="pair-close-btn">✕</button>
+        </div>
+        <div class="pair-body">
+            <div class="pair-step active" id="pair-step-1">
+                <div class="pair-code-label">配对码</div>
+                <div class="pair-code" id="pair-code">----</div>
+                <div class="pair-qr-container" id="pair-qr-container">
+                    <div id="pair-qr"></div>
+                </div>
+                <div class="pair-hint">
+                    <div class="pair-hint-step">1. 用手机扫描二维码</div>
+                    <div class="pair-hint-step">2. 在手机上粘贴 HA 令牌</div>
+                    <div class="pair-hint-step">3. 点击提交，自动完成配置</div>
+                </div>
+            </div>
+            <div class="pair-step" id="pair-step-2" style="display:none">
+                <div class="pair-spinner"></div>
+                <div class="pair-waiting-text">等待手机提交配置…</div>
+                <div class="pair-timer" id="pair-timer">剩余 5:00</div>
+            </div>
+            <div class="pair-step" id="pair-step-3" style="display:none">
+                <div class="pair-success-icon">✅</div>
+                <div class="pair-success-text">配对成功！</div>
+                <div class="pair-success-detail">令牌已收到，正在验证连接…</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/pair-backend.js"></script>
+<script src="js/qrcode.min.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/dashboard.js"></script>

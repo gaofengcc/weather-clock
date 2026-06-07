@@ -22,6 +22,12 @@ function initSettings() {
     // 测试连接
     document.getElementById('ha-test-btn').addEventListener('click', testHaConnection);
 
+    // 扫码配对
+    const pairBtn = document.getElementById('ha-pair-btn');
+    if (pairBtn) {
+        pairBtn.addEventListener('click', startPairing);
+    }
+
     // 添加手动实体
     document.getElementById('ha-add-entity-btn').addEventListener('click', addManualEntity);
     document.getElementById('ha-manual-entity').addEventListener('keydown', (e) => {
@@ -350,4 +356,153 @@ function clearHaConfig() {
     }
 
     closeSettings();
+}
+
+// =========================================
+// 扫码配对
+// =========================================
+let pairPollTimer = null;
+/** 配对码 */
+let pairCode = '';
+/** 配对页面 URL（供二维码使用） */
+let pairUrl = '';
+/** Door display's own URL (for the QR code to point back to) */
+let doorDisplayUrl = '';
+
+/** 获取配对服务器的地址 */
+function getPairServerUrl() {
+    // 可在设置中配置，默认根据 HA 地址推断
+    const haUrl = document.getElementById('ha-url').value.trim();
+    if (haUrl) {
+        try {
+            const u = new URL(haUrl);
+            return `${u.protocol}//${u.hostname}:8768`;
+        } catch (e) {}
+    }
+    return 'http://192.168.100.5:8768';
+}
+
+function startPairing() {
+    const serverUrl = getPairServerUrl();
+
+    // 显示配对弹窗
+    const overlay = document.getElementById('pair-overlay');
+    overlay.style.display = 'flex';
+
+    // 重置到步骤1
+    showPairStep(1);
+    document.getElementById('pair-code').textContent = '获取中…';
+
+    // 关闭按钮
+    document.getElementById('pair-close-btn').onclick = closePairing;
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closePairing();
+    });
+
+    // 调用 PairBackend 创建配对码
+    PairBackend.createPair()
+        .then(data => {
+            pairCode = data.code;
+            pairUrl = data.url;
+            document.getElementById('pair-code').textContent = pairCode;
+
+            // 生成二维码
+            const qrContainer = document.getElementById('pair-qr');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: pairUrl,
+                width: 200,
+                height: 200,
+                colorDark: '#e1e4ed',
+                colorLight: '#1a1d27',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // 立即开始轮询，同时保持 QR 码可见
+            startPairPoll(pairCode);
+        })
+        .catch(err => {
+            alert('无法连接配对服务: ' + err.message);
+            closePairing();
+        });
+}
+
+function showPairStep(step) {
+    document.querySelectorAll('.pair-step').forEach(el => el.style.display = 'none');
+    const el = document.getElementById('pair-step-' + step);
+    if (el) el.style.display = 'block';
+}
+
+function startPairPoll(code) {
+    if (pairPollTimer) clearInterval(pairPollTimer);
+
+    const startTime = Date.now();
+    const maxWait = 5 * 60 * 1000; // 5分钟
+
+    // 倒计时更新
+    function updateTimer() {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, Math.ceil((maxWait - elapsed) / 1000));
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        const timerEl = document.getElementById('pair-timer');
+        timerEl.textContent = `剩余 ${mins}:${String(secs).padStart(2, '0')}`;
+        if (remaining <= 0) {
+            clearInterval(pairPollTimer);
+            pairPollTimer = null;
+            alert('配对超时，请重新扫码');
+            closePairing();
+        }
+    }
+
+    function poll() {
+        const elapsed = Date.now() - startTime;
+        if (elapsed > maxWait) {
+            clearInterval(pairPollTimer);
+            pairPollTimer = null;
+            closePairing();
+            return;
+        }
+
+        PairBackend.pollStatus(code)
+            .then(data => {
+                if (data.paired) {
+                    // 配对成功！
+                    clearInterval(pairPollTimer);
+                    pairPollTimer = null;
+
+                    // 填入令牌和地址
+                    document.getElementById('ha-token').value = data.token;
+                    if (data.ha_url) {
+                        document.getElementById('ha-url').value = data.ha_url;
+                    }
+
+                    // 显示成功
+                    showPairStep(3);
+
+                    // 自动测试连接
+                    setTimeout(() => {
+                        closePairing();
+                        testHaConnection();
+                    }, 1500);
+                }
+            })
+            .catch(() => {
+                // 忽略轮询错误
+            });
+
+        updateTimer();
+    }
+
+    pairPollTimer = setInterval(poll, 2000);
+    poll(); // 立即执行一次
+}
+
+function closePairing() {
+    if (pairPollTimer) {
+        clearInterval(pairPollTimer);
+        pairPollTimer = null;
+    }
+    const overlay = document.getElementById('pair-overlay');
+    overlay.style.display = 'none';
 }
