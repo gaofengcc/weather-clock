@@ -1,0 +1,334 @@
+/* ============================================
+   Weather Clock — 样式
+   ============================================ */
+
+:root {
+    --bg: #0f1117;
+    --card-bg: #1a1d27;
+    --card-border: #2a2d3a;
+    --text: #e1e4ed;
+    --text-dim: #8b8fa5;
+    --accent: #36a2eb;
+    --success: #00e396;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+}
+
+/* =========================================
+   天气时钟
+   ========================================= */
+.weather-clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* ---- 翻页时钟 ---- */
+.wc-clock-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.wc-flip-clock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 32px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+}
+
+.flip-digit {
+    position: relative;
+    width: 144px;
+    height: 252px;
+    background: #1e2230;
+    border-radius: 16px;
+    box-shadow: 0 2px 24px rgba(0,0,0,.35);
+    perspective: 600px;
+}
+
+.flip-digit-top,
+.flip-digit-bottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+    background: #1e2230;
+}
+
+.flip-digit-top {
+    top: 0;
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0.5px solid rgba(255,255,255,.08);
+}
+.flip-digit-top .digit-char {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 252px;
+    line-height: 252px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 156px;
+    font-weight: 700;
+    color: #e8eaed;
+}
+
+.flip-digit-bottom {
+    bottom: 0;
+    border-radius: 0 0 16px 16px;
+    border-top: 0.5px solid rgba(255,255,255,.08);
+}
+.flip-digit-bottom .digit-char {
+    position: absolute;
+    top: -126px;
+    left: 0;
+    width: 100%;
+    height: 252px;
+    line-height: 252px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 156px;
+    font-weight: 700;
+    color: #e8eaed;
+}
+
+/* ---- 翻牌动画元素 ---- */
+.flip-card-top,
+.flip-card-bottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+    backface-visibility: hidden;
+    background: #1e2230;
+}
+
+.flip-card-top {
+    top: 0;
+    z-index: 3;
+    transform-origin: bottom;
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0.5px solid rgba(255,255,255,.08);
+    transform: rotateX(90deg);
+}
+.flip-card-top .digit-char {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 252px;
+    line-height: 252px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 156px;
+    font-weight: 700;
+    color: #e8eaed;
+}
+
+.flip-card-bottom {
+    bottom: 0;
+    z-index: 1;
+    transform-origin: top;
+    border-radius: 0 0 16px 16px;
+    border-top: 0.5px solid rgba(255,255,255,.08);
+    transform: rotateX(-90deg);
+}
+.flip-card-bottom .digit-char {
+    position: absolute;
+    top: -126px;
+    left: 0;
+    width: 100%;
+    height: 252px;
+    line-height: 252px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 156px;
+    font-weight: 700;
+    color: #e8eaed;
+}
+
+.flip-colon {
+    width: 40px;
+    height: 252px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 78px;
+    font-weight: 700;
+    color: var(--accent);
+    animation: wc-blink 1s steps(1) infinite;
+}
+
+.wc-date {
+    font-size: 20px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+@keyframes wc-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* ---- 天气行 ---- */
+.wc-weather-row {
+    display: flex;
+    gap: 14px;
+    width: 100%;
+}
+
+/* 当前天气 */
+.wc-current-tile {
+    flex: 0 0 calc(2 / 7 * 100% - 14px);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.wc-now-icon { font-size: 44px; line-height: 1; }
+.wc-now-temp {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+}
+.wc-now-desc { font-size: 16px; color: var(--text-dim); line-height: 1.2; }
+.wc-now-details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--text-dim);
+}
+
+/* 预报 */
+.wc-forecast-grid {
+    flex: 1;
+    display: flex;
+    gap: 14px;
+}
+
+.wc-forecast-card {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.wf-day { font-size: 18px; font-weight: 600; color: var(--text); }
+.wf-icon { font-size: 34px; line-height: 1; }
+.wf-desc-small { font-size: 15px; color: var(--text-dim); line-height: 1.1; }
+.wf-temp-range { font-size: 18px; line-height: 1.2; }
+.wf-temp-max { font-weight: 600; color: var(--text); }
+.wf-temp-sep { color: var(--text-dim); margin: 0 2px; }
+.wf-temp-min { color: var(--text-dim); }
+.wf-precip { font-size: 15px; color: #60a5fa; line-height: 1; }
+.wf-precip-high { color: #f87171; font-weight: 600; }
+
+/* ---- 加载 / 错误 ---- */
+.wc-loading, .wc-error {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-dim);
+    font-size: 14px;
+}
+.wc-error { color: #f87171; }
+
+/* ---- 响应式 ---- */
+@media (max-width: 768px) {
+    .wc-flip-clock { padding: 12px 12px; gap: 4px; }
+    .flip-digit { width: 92px; height: 164px; }
+    .flip-digit-top .digit-char {
+        height: 164px; line-height: 164px; font-size: 96px;
+    }
+    .flip-digit-bottom .digit-char {
+        height: 164px; line-height: 164px; font-size: 96px; top: -82px;
+    }
+    .flip-colon { width: 26px; height: 164px; font-size: 56px; }
+    .flip-card-top .digit-char {
+        height: 164px; line-height: 164px; font-size: 96px;
+    }
+    .flip-card-bottom .digit-char {
+        height: 164px; line-height: 164px; font-size: 96px; top: -82px;
+    }
+    .wc-weather-row { gap: 10px; }
+    .wc-current-tile { flex: 0 0 calc(2 / 7 * 100% - 10px); padding: 12px 14px; }
+    .wc-now-icon { font-size: 34px; }
+    .wc-now-temp { font-size: 34px; }
+    .wc-now-desc { font-size: 14px; }
+    .wc-now-details { font-size: 13px; gap: 6px 10px; }
+    .wc-forecast-grid { gap: 10px; }
+    .wc-forecast-card { padding: 12px 10px; }
+    .wf-icon { font-size: 24px; }
+    .wf-desc-small { font-size: 13px; }
+    .wf-temp-range { font-size: 15px; }
+}
+
+@media (max-width: 480px) {
+    .wc-weather-row { flex-wrap: wrap; }
+    .wc-current-tile { flex: 0 0 100%; padding: 12px 16px; }
+    .wc-forecast-grid { flex: 0 0 100%; }
+    .wc-forecast-card { padding: 12px 10px; }
+    .flip-digit { width: 62px; height: 108px; }
+    .flip-digit-top .digit-char {
+        height: 108px; line-height: 108px; font-size: 64px;
+    }
+    .flip-digit-bottom .digit-char {
+        height: 108px; line-height: 108px; font-size: 64px; top: -54px;
+    }
+    .flip-colon { width: 16px; height: 108px; font-size: 34px; }
+    .flip-card-top .digit-char {
+        height: 108px; line-height: 108px; font-size: 64px;
+    }
+    .flip-card-bottom .digit-char {
+        height: 108px; line-height: 108px; font-size: 64px; top: -54px;
+    }
+    .wc-date { font-size: 16px; }
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天气时钟</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="weather-clock">
+    <div class="wc-clock-section">
+        <div class="wc-date" id="wc-date"></div>
+        <div class="wc-flip-clock" id="flip-clock"></div>
+    </div>
+    <div class="wc-weather-row">
+        <div class="wc-current-tile" id="wc-current">
+            <div class="wc-loading">加载天气中...</div>
+        </div>
+        <div class="wc-forecast-grid" id="wc-forecast">
+            <div class="wc-loading">加载预报中...</div>
+        </div>
+    </div>
+</div>
+<script src="js/utils.js"></script>
+<script src="js/weather.js"></script>
+<script>
+    initWeatherPage();
+</script>
+</body>
+</html>
