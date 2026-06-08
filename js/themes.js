@@ -89,31 +89,31 @@ const THEMES = {
     }
   },
   'mono-black': {
-    name: '纯黑',
+    name: '极简黑',
     desc: '极简纯粹',
     vars: {
-      '--accent': '#ffffff',
-      '--accent-rgb': '255, 255, 255',
-      '--card-bg': '#111111',
-      '--card-border': '#222222',
-      '--text': '#ffffff',
-      '--text-dim': '#888888',
+      '--accent': '#000000',
+      '--accent-rgb': '0, 0, 0',
+      '--card-bg': '#e0e0e0',
+      '--card-border': '#bbbbbb',
+      '--text': '#000000',
+      '--text-dim': '#666666',
       '--bg': '#000000',
-      '--glass-bg': 'rgba(255,255,255,0.04)',
+      '--glass-bg': 'rgba(0,0,0,0.04)',
     }
   },
   'pure-white': {
-    name: '纯白',
-    desc: '明亮简洁',
+    name: '简单白',
+    desc: '白字极简',
     vars: {
-      '--accent': '#1a1a2e',
-      '--accent-rgb': '26, 26, 46',
-      '--card-bg': '#eeeeee',
-      '--card-border': '#d0d0d8',
-      '--text': '#1a1a2e',
-      '--text-dim': '#808090',
-      '--bg': '#ffffff',
-      '--glass-bg': 'rgba(255,255,255,0.6)',
+      '--accent': '#ffffff',
+      '--accent-rgb': '255, 255, 255',
+      '--card-bg': '#222222',
+      '--card-border': '#333333',
+      '--text': '#ffffff',
+      '--text-dim': '#888888',
+      '--bg': '#000000',
+      '--glass-bg': 'rgba(0,0,0,0.04)',
     }
   }
 };

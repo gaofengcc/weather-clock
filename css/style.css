@@ -786,7 +786,7 @@ body {
 .settings-tabs {
     display: flex;
     border-bottom: 1px solid var(--card-border);
-    background: var(--bg);
+    background: var(--card-bg);
 }
 .settings-tab {
     flex: 1;
@@ -831,7 +831,7 @@ body {
 .settings-input {
     width: 100%;
     padding: 10px 12px;
-    background: var(--bg);
+    background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 8px;
     color: var(--text);
@@ -858,7 +858,7 @@ body {
 .settings-btn {
     width: 100%;
     padding: 10px 16px;
-    background: var(--bg);
+    background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 8px;
     color: var(--text);
@@ -928,7 +928,7 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 8px 12px;
-    background: var(--bg);
+    background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 8px;
     cursor: pointer;
