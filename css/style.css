@@ -83,22 +83,24 @@ body {
     perspective: 600px;
 }
 
-.flip-digit-top,
-.flip-digit-bottom {
+/* ── 静态叠层（始终可见，除非被 paper 遮住） ── */
+.flip-static-top,
+.flip-static-bottom {
     position: absolute;
     left: 0;
     width: 100%;
     height: 50%;
     overflow: hidden;
     background: var(--card-bg);
+    z-index: 1;
 }
 
-.flip-digit-top {
+.flip-static-top {
     top: 0;
     border-radius: 16px 16px 0 0;
     border-bottom: 0.5px solid rgba(255,255,255,.08);
 }
-.flip-digit-top .digit-char {
+.flip-static-top .digit-char {
     position: absolute;
     top: 0;
     left: 0;
@@ -112,12 +114,12 @@ body {
     color: var(--accent);
 }
 
-.flip-digit-bottom {
+.flip-static-bottom {
     bottom: 0;
     border-radius: 0 0 16px 16px;
     border-top: 0.5px solid rgba(255,255,255,.08);
 }
-.flip-digit-bottom .digit-char {
+.flip-static-bottom .digit-char {
     position: absolute;
     top: -126px;
     left: 0;
@@ -131,27 +133,41 @@ body {
     color: var(--accent);
 }
 
-/* ---- 翻牌动画元素 ---- */
-.flip-card-top,
-.flip-card-bottom {
+/* ── 翻转叶片（3D 物理叠层） ── */
+.flip-paper {
     position: absolute;
+    top: 0;
     left: 0;
     width: 100%;
     height: 50%;
+    z-index: 2;
+    transform-origin: bottom center;
+    pointer-events: none;
+}
+
+/* ★ 仅在翻页时启用3D属性，避免空闲格子常驻显存 */
+.flipping .flip-paper {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.flip-paper-front,
+.flip-paper-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
     backface-visibility: hidden;
     background: var(--card-bg);
 }
 
-.flip-card-top {
-    top: 0;
-    z-index: 3;
-    transform-origin: bottom;
+.flip-paper-front {
     border-radius: 16px 16px 0 0;
     border-bottom: 0.5px solid rgba(255,255,255,.08);
-    transform: rotateX(90deg);
 }
-.flip-card-top .digit-char {
+.flip-paper-front .digit-char {
     position: absolute;
     top: 0;
     left: 0;
@@ -165,15 +181,12 @@ body {
     color: var(--accent);
 }
 
-.flip-card-bottom {
-    bottom: 0;
-    z-index: 1;
-    transform-origin: top;
-    border-radius: 0 0 16px 16px;
-    border-top: 0.5px solid rgba(255,255,255,.08);
-    transform: rotateX(-90deg);
+.flip-paper-back {
+    transform: rotateX(180deg);
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0.5px solid rgba(255,255,255,.08);
 }
-.flip-card-bottom .digit-char {
+.flip-paper-back .digit-char {
     position: absolute;
     top: -126px;
     left: 0;
@@ -299,19 +312,15 @@ body {
 @media (max-width: 768px) {
     .wc-flip-clock { padding: 12px 12px; gap: 4px; }
     .flip-digit { width: 92px; height: 164px; }
-    .flip-digit-top .digit-char {
+    .flip-static-top .digit-char,
+    .flip-paper-front .digit-char {
         height: 164px; line-height: 164px; font-size: 96px;
     }
-    .flip-digit-bottom .digit-char {
+    .flip-static-bottom .digit-char,
+    .flip-paper-back .digit-char {
         height: 164px; line-height: 164px; font-size: 96px; top: -82px;
     }
     .flip-colon { width: 26px; height: 164px; font-size: 56px; }
-    .flip-card-top .digit-char {
-        height: 164px; line-height: 164px; font-size: 96px;
-    }
-    .flip-card-bottom .digit-char {
-        height: 164px; line-height: 164px; font-size: 96px; top: -82px;
-    }
     .wc-weather-row { gap: 10px; }
     .wc-current-tile { flex: 0 0 calc(2 / 7 * 100% - 10px); padding: 12px 14px; }
     .wc-now-icon { font-size: 34px; }
@@ -331,19 +340,15 @@ body {
     .wc-forecast-grid { flex: 0 0 100%; }
     .wc-forecast-card { padding: 12px 10px; }
     .flip-digit { width: 62px; height: 108px; }
-    .flip-digit-top .digit-char {
+    .flip-static-top .digit-char,
+    .flip-paper-front .digit-char {
         height: 108px; line-height: 108px; font-size: 64px;
     }
-    .flip-digit-bottom .digit-char {
+    .flip-static-bottom .digit-char,
+    .flip-paper-back .digit-char {
         height: 108px; line-height: 108px; font-size: 64px; top: -54px;
     }
     .flip-colon { width: 16px; height: 108px; font-size: 34px; }
-    .flip-card-top .digit-char {
-        height: 108px; line-height: 108px; font-size: 64px;
-    }
-    .flip-card-bottom .digit-char {
-        height: 108px; line-height: 108px; font-size: 64px; top: -54px;
-    }
 }
 
 /* ============================================

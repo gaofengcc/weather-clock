@@ -41,7 +41,6 @@ const WEATHER_LON = 114.06;
 
 let weatherTimer = null;
 let clockInterval = null;
-let prevTimeStr = '';
 
 // =========================================
 // 页面初始化
@@ -82,24 +81,42 @@ function updateClock() {
     const clockEl = document.getElementById('flip-clock');
     if (!clockEl) return;
 
-    // 首次渲染
-    if (!clockEl.dataset.time) {
-        clockEl.dataset.time = timeStr;
+    const prevTime = clockEl.dataset.time || '';
+    if (prevTime === timeStr) return;
+
+    clockEl.dataset.time = timeStr;
+
+    if (!prevTime) {
+        // 首次渲染 — 一次性 innerHTML + 缓存所有 DOM 引用
         clockEl.innerHTML = renderFlipDigits(timeStr);
+        const digitEls = clockEl.querySelectorAll('.flip-digit');
+        clockEl._digits = digitEls;
+        for (let i = 0; i < digitEls.length; i++) {
+            _cacheDigitRefs(digitEls[i]);
+        }
         return;
     }
 
-    if (clockEl.dataset.time !== timeStr) {
-        clockEl.dataset.time = timeStr;
-        // 逐位检查并触发翻页动画
-        const digitEls = clockEl.querySelectorAll('.flip-digit');
-        for (let i = 0; i < timeStr.length && i < digitEls.length; i++) {
-            const newDigit = timeStr[i];
-            if (digitEls[i].dataset.digit !== newDigit) {
-                animateFlipDigit(digitEls[i], newDigit);
-            }
+    // 使用缓存的 digit 列表，避免每秒 querySelectorAll
+    const digitEls = clockEl._digits;
+    if (!digitEls) return;
+    for (let i = 0; i < timeStr.length && i < digitEls.length; i++) {
+        const newDigit = timeStr[i];
+        if (digitEls[i].dataset.digit !== newDigit) {
+            animateFlipDigit(digitEls[i], newDigit);
         }
     }
+}
+
+/** 缓存一个 digit 格子内的所有子元素引用到 el._r */
+function _cacheDigitRefs(el) {
+    el._r = {
+        st: el.querySelector('.flip-static-top .digit-char'),
+        sb: el.querySelector('.flip-static-bottom .digit-char'),
+        p:  el.querySelector('.flip-paper'),
+        pf: el.querySelector('.flip-paper-front .digit-char'),
+        pb: el.querySelector('.flip-paper-back .digit-char'),
+    };
 }
 
 function renderFlipDigits(timeStr) {
@@ -108,73 +125,73 @@ function renderFlipDigits(timeStr) {
     for (let i = 0; i < digits.length; i++) {
         const ch = digits[i];
         if (i === 2 || i === 4) {
-            // 冒号分隔符
             html += `<div class="flip-colon"><span>:</span></div>`;
         }
         html += `<div class="flip-digit" data-digit="${ch}">
-            <div class="flip-digit-top"><span class="digit-char">${ch}</span></div>
-            <div class="flip-digit-bottom"><span class="digit-char">${ch}</span></div>
-            <div class="flip-card-top"><span class="digit-char">${ch}</span></div>
-            <div class="flip-card-bottom"><span class="digit-char">${ch}</span></div>
+            <div class="flip-static">
+                <div class="flip-static-top"><span class="digit-char">${ch}</span></div>
+                <div class="flip-static-bottom"><span class="digit-char">${ch}</span></div>
+            </div>
+            <div class="flip-paper">
+                <div class="flip-paper-front"><span class="digit-char">${ch}</span></div>
+                <div class="flip-paper-back"><span class="digit-char">${ch}</span></div>
+            </div>
         </div>`;
     }
     return html;
 }
 
-// 翻页动画
+/**
+ * 4半区 3D物理叠层翻页动画
+ *
+ * 布局（每个 digit）：
+ *   静态上半 — NEXT 新数字（被 paper 遮住）
+ *   静态下半 — CURR 旧数字
+ *   paper正面 — CURR 旧数字上半部
+ *   paper背面 — NEXT 新数字下半部
+ *
+ * 时序：
+ *  ① 填入4个半区 → ② paper rotateX(-180deg)（600ms缓动）
+ *  ③ transitionend → ④ 瞬间重置 paper + 更新静态下半
+ */
 function animateFlipDigit(el, newDigit) {
+    const r = el._r;
     const oldDigit = el.dataset.digit;
     if (oldDigit === newDigit) return;
-    if (el.classList.contains('flipping')) return; // 动画进行中
+    if (el.classList.contains('flipping')) return;
 
-    const topChar = el.querySelector('.flip-digit-top .digit-char');
-    const bottomChar = el.querySelector('.flip-digit-bottom .digit-char');
-    const flipTop = el.querySelector('.flip-card-top');
-    const flipBottom = el.querySelector('.flip-card-bottom');
-    const flipTopChar = flipTop.querySelector('.digit-char');
-    const flipBottomChar = flipBottom.querySelector('.digit-char');
+    // ── ① 填入4个半区 ──
+    r.st.textContent = newDigit;   // 静态上半 = NEXT
+    r.sb.textContent = oldDigit;   // 静态下半 = CURR
+    r.pf.textContent = oldDigit;   // paper正面 = CURR 上半
+    r.pb.textContent = newDigit;   // paper背面 = NEXT 下半
 
-    // 设置翻牌内容为新数字
-    flipTopChar.textContent = newDigit;
-    flipBottomChar.textContent = newDigit;
-
+    // ── 准备 start 位置 ──
     el.classList.add('flipping');
+    r.p.style.transition = 'none';
+    r.p.style.transform = 'rotateX(0deg)';
+    void el.offsetHeight; // 单次强制重排
 
-    // 上半翻牌：从0°翻到-180°
-    flipTop.style.transition = 'none';
-    flipTop.style.transform = 'rotateX(0deg)';
-    void flipTop.offsetHeight; // 强制重排
-
+    // ── ② 触发翻转 −180° ──
     requestAnimationFrame(() => {
-        flipTop.style.transition = 'transform 0.3s ease-in';
-        flipTop.style.transform = 'rotateX(-180deg)';
+        r.p.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+        r.p.style.transform = 'rotateX(-180deg)';
     });
 
-    // 下半翻牌：从180°翻到0°
-    flipBottom.style.transition = 'none';
-    flipBottom.style.transform = 'rotateX(180deg)';
-    void flipBottom.offsetHeight;
+    // ── ③ 监听 transitionend ──
+    const onEnd = () => {
+        r.p.removeEventListener('transitionend', onEnd);
 
-    setTimeout(() => {
-        flipBottom.style.transition = 'transform 0.3s ease-out';
-        flipBottom.style.transform = 'rotateX(0deg)';
-    }, 20); // 微延迟让上半先动
+        // ── ④ 瞬间重置 ──
+        r.p.style.transition = 'none';
+        r.p.style.transform = 'rotateX(0deg)';
+        r.pf.textContent = newDigit;  // paper正面 → NEXT 上半
+        r.sb.textContent = newDigit;  // 静态下半 → NEXT 下半
 
-    // 中间点：更新静态显示
-    setTimeout(() => {
-        topChar.textContent = newDigit;
-        bottomChar.textContent = newDigit;
-    }, 150);
-
-    // 动画结束清理
-    setTimeout(() => {
-        flipTop.style.transition = 'none';
-        flipTop.style.transform = 'rotateX(90deg)';
-        flipBottom.style.transition = 'none';
-        flipBottom.style.transform = 'rotateX(-90deg)';
         el.dataset.digit = newDigit;
         el.classList.remove('flipping');
-    }, 350);
+    };
+    r.p.addEventListener('transitionend', onEnd);
 }
 
 // =========================================
