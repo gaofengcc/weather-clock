@@ -14,7 +14,6 @@
             <div class="header-date" id="header-date"></div>
             <nav class="header-tabs" id="header-tabs">
                 <button class="header-tab active" data-tab="weather">天气时钟</button>
-                <button class="header-tab" data-tab="ha">HA控制</button>
             </nav>
         </div>
         <button class="gear-btn" id="settings-btn" title="设置">⚙️</button>
@@ -34,10 +33,6 @@
             </div>
         </div>
     </main>
-    <div class="ha-control-section" id="ha-control-section" style="display:none">
-        <h2 class="ha-control-title">智能设备</h2>
-        <div id="ha-control-container"></div>
-    </div>
 </div>
 
 <!-- 设置面板 -->
@@ -49,7 +44,6 @@
     </div>
     <div class="settings-tabs">
         <button class="settings-tab active" data-stab="theme">主题</button>
-        <button class="settings-tab" data-stab="ha">HA 配置</button>
         <button class="settings-tab" data-stab="about">关于</button>
     </div>
     <div class="settings-content">
@@ -59,42 +53,42 @@
                 <label class="settings-label">色彩方案</label>
                 <div class="theme-grid" id="theme-grid">
                     <div class="theme-swatch active" data-theme="deep-blue">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0f1117,#1a1d27,#36a2eb)"></div>
+                        <div class="theme-swatch-preview" style="color:#36a2eb;background:#1a1d27">05:24</div>
                         <div class="theme-swatch-name">深邃蓝</div>
                         <div class="theme-swatch-desc">冷静科技</div>
                     </div>
                     <div class="theme-swatch" data-theme="warm-orange">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#14110c,#1f1a14,#f59e0b)"></div>
+                        <div class="theme-swatch-preview" style="color:#f59e0b;background:#1f1a14">05:24</div>
                         <div class="theme-swatch-name">暖阳橙</div>
                         <div class="theme-swatch-desc">温暖明亮</div>
                     </div>
                     <div class="theme-swatch" data-theme="jade-green">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0c1410,#141f1a,#10b981)"></div>
+                        <div class="theme-swatch-preview" style="color:#10b981;background:#141f1a">05:24</div>
                         <div class="theme-swatch-name">翡翠绿</div>
                         <div class="theme-swatch-desc">清新自然</div>
                     </div>
                     <div class="theme-swatch" data-theme="twilight-purple">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0f0c1c,#1a1427,#8b5cf6)"></div>
+                        <div class="theme-swatch-preview" style="color:#8b5cf6;background:#1a1427">05:24</div>
                         <div class="theme-swatch-name">暮光紫</div>
                         <div class="theme-swatch-desc">典雅神秘</div>
                     </div>
                     <div class="theme-swatch" data-theme="flame-red">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#1c0c0c,#271414,#ef4444)"></div>
+                        <div class="theme-swatch-preview" style="color:#ef4444;background:#271414">05:24</div>
                         <div class="theme-swatch-name">烈焰红</div>
                         <div class="theme-swatch-desc">热情活力</div>
                     </div>
                     <div class="theme-swatch" data-theme="cyber-cyan">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0a0f14,#141924,#06b6d4)"></div>
+                        <div class="theme-swatch-preview" style="color:#06b6d4;background:#141924">05:24</div>
                         <div class="theme-swatch-name">极客青</div>
                         <div class="theme-swatch-desc">赛博科技</div>
                     </div>
                     <div class="theme-swatch" data-theme="mono-black">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#000,#222,#e0e0e0)"></div>
+                        <div class="theme-swatch-preview" style="color:#000000;background:#e0e0e0">05:24</div>
                         <div class="theme-swatch-name">极简黑</div>
                         <div class="theme-swatch-desc">极简纯粹</div>
                     </div>
                     <div class="theme-swatch" data-theme="pure-white">
-                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#000,#333,#fff)"></div>
+                        <div class="theme-swatch-preview" style="color:#ffffff;background:#222222">05:24</div>
                         <div class="theme-swatch-name">简单白</div>
                         <div class="theme-swatch-desc">白字极简</div>
                     </div>
@@ -144,52 +138,32 @@
                 </div>
             </div>
 
-            <!-- 必应刷新 -->
+            <!-- 必应壁纸 -->
             <div class="settings-group" id="bg-bing-row" style="display:none">
                 <div class="bing-btn-row">
                     <button class="settings-btn" id="bg-bing-prev">◀ 上一张</button>
                     <button class="settings-btn" id="bg-bing-refresh">🔄 换一张</button>
                 </div>
+                <!-- 自动切换模式 -->
+                <label class="settings-label" style="margin-top:12px">自动切换</label>
+                <div class="bing-switch-list">
+                    <div class="bing-switch-radio active" data-mode="manual">手动</div>
+                    <div class="bing-switch-radio" data-mode="1h">1小时</div>
+                    <div class="bing-switch-radio" data-mode="6h">6小时</div>
+                    <div class="bing-switch-radio" data-mode="12h">12小时</div>
+                    <div class="bing-switch-radio" data-mode="1d">每天</div>
+                </div>
             </div>
 
-        </div>
-        <div class="settings-tab-page" id="stab-ha">
-            <div class="settings-group">
-                <label class="settings-label">HA 服务器地址</label>
-                <input class="settings-input" id="ha-url" type="text" placeholder="http://192.168.100.5:8123">
-            </div>
-            <div class="settings-group">
-                <label class="settings-label">长期访问令牌</label>
-                <input class="settings-input" id="ha-token" type="password" placeholder="输入 HA 令牌">
-            </div>
-            <button class="settings-btn" id="ha-test-btn">测试连接</button>
-            <div id="ha-test-result" class="settings-result"></div>
-            <div id="ha-entities-section" style="display:none">
-                <div class="settings-group">
-                    <label class="settings-label">选择要控制的设备</label>
-                </div>
-                <div id="ha-entities-list" class="entities-list"></div>
-                <div class="settings-group">
-                    <label class="settings-label">高级模式 — 手动添加实体 ID</label>
-                    <div class="settings-row">
-                        <input class="settings-input" id="ha-manual-entity" type="text" placeholder="climate.bedroom_ac">
-                        <button class="settings-btn settings-btn-sm" id="ha-add-entity-btn">添加</button>
-                    </div>
-                </div>
-                <div class="settings-group">
-                    <button class="settings-btn settings-btn-primary" id="ha-save-btn">保存配置</button>
-                    <button class="settings-btn settings-btn-danger" id="ha-clear-btn" style="margin-top:8px">清除配置</button>
-                </div>
-            </div>
         </div>
         <div class="settings-tab-page" id="stab-about">
             <div class="settings-group">
                 <p style="color:var(--text-dim);font-size:14px;line-height:1.8">
                     <strong style="color:var(--text)">天气时钟</strong><br>
                     版本 1.0.0<br><br>
-                    纯静态天气时钟看板，支持 Home Assistant 设备控制。<br><br>
-                    <span style="font-size:12px">天气数据来源：Open-Meteo<br>
-                    🛜 无需后端，丢到任何 HTTP 服务器即可运行。</span>
+                    纯静态天气时钟看板，壁纸来自必应每日精选。<br><br>
+                    <span style="font-size:12px">天气数据来源：Open-Meteo（免费开源）<br>
+                    壁纸来源：必应每日壁纸 · bing.biturl.top</span>
                 </p>
             </div>
         </div>
@@ -200,7 +174,6 @@
 <script src="js/background.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/weather.js"></script>
-<script src="js/dashboard.js"></script>
 <script src="js/settings.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -208,89 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initBackground();
     initWeatherPage();
     initSettings();
-    initHaControl();
-    initHeaderTabs();
 });
-
-// =========================================
-// 顶部 Tab 切换：天气时钟 / HA控制
-// =========================================
-function initHeaderTabs() {
-    const tabs = document.querySelectorAll('.header-tab');
-    const weatherContainer = document.getElementById('weather-container');
-    const haSection = document.getElementById('ha-control-section');
-    const haTab = document.querySelector('.header-tab[data-tab="ha"]');
-
-    // 检查 HA 是否有配置
-    function checkHaConfig() {
-        try {
-            const raw = localStorage.getItem('databoard_ha_config');
-            if (!raw) return false;
-            const cfg = JSON.parse(raw);
-            return !!(cfg.url && cfg.token && cfg.entities && cfg.entities.length > 0);
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function updateHaTabVisibility() {
-        if (!haTab) return;
-        if (checkHaConfig()) {
-            haTab.disabled = false;
-            haTab.style.display = '';
-        } else {
-            haTab.disabled = true;
-            haTab.style.display = 'none';
-            // 如果当前在 HA tab，切回天气
-            if (haTab.classList.contains('active')) {
-                switchTab('weather');
-            }
-        }
-    }
-
-    function switchTab(tabId) {
-        tabs.forEach(t => t.classList.remove('active'));
-        const activeTab = document.querySelector(`.header-tab[data-tab="${tabId}"]`);
-        if (activeTab) activeTab.classList.add('active');
-
-        if (tabId === 'weather') {
-            weatherContainer.style.display = '';
-            haSection.style.display = 'none';
-        } else {
-            weatherContainer.style.display = 'none';
-            haSection.style.display = 'block';
-        }
-    }
-
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            if (tab.disabled) return;
-            switchTab(tab.dataset.tab);
-        });
-    });
-
-    // 初始状态：检查 HA 配置，如果无配置隐藏 HA tab
-    updateHaTabVisibility();
-
-    // HA 配置保存后重新检查（通过自定义事件或定时器）
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'databoard_ha_config') {
-            updateHaTabVisibility();
-            if (checkHaConfig()) {
-                // 重新初始化 HA 控制
-                if (window.initHaControl) {
-                    if (window.haPollTimer) clearInterval(window.haPollTimer);
-                    window.haPollTimer = null;
-                    initHaControl();
-                }
-            }
-        }
-    });
-
-    // 暴露 updateHaTabVisibility 以便 settings.js 保存后调用
-    window.updateHaTabVisibility = updateHaTabVisibility;
-    window.switchHeaderTab = switchTab;
-}
 </script>
 </body>
 </html>

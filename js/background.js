@@ -5,6 +5,7 @@
 
 const BG_STORAGE_KEY = 'wc_background';
 const BING_CACHE_KEY = 'wc_bing_cache';
+const BING_SWITCH_KEY = 'wc_bing_switch';
 
 // =========================================
 // 背景状态
@@ -129,6 +130,123 @@ async function applyBingWallpaper(index) {
   }
 }
 
+// =========================================
+// 壁纸自动切换模式
+// =========================================
+// 模式: 'manual' | '1h' | '6h' | '12h' | '1d'
+let _bingTimerId = null;
+let _lastSwitchHour = -1;
+let _lastSwitchDay = -1;
+
+function getBingSwitchMode() {
+  try {
+    return localStorage.getItem(BING_SWITCH_KEY) || 'manual';
+  } catch (e) {
+    return 'manual';
+  }
+}
+
+function saveBingSwitchMode(mode) {
+  try {
+    localStorage.setItem(BING_SWITCH_KEY, mode);
+  } catch (e) {}
+}
+
+function _recordManualSwitch() {
+  const now = new Date();
+  _lastSwitchHour = now.getHours();
+  _lastSwitchDay = now.getDate();
+}
+
+/** 核心：前进一张壁纸（无UI闪烁） */
+async function _advanceBingWallpaper() {
+  const current = getBingIndex();
+  const next = current >= 7 ? 0 : current + 1;
+  saveBingIndex(next);
+  _bingIndex = next;
+  _recordManualSwitch();
+  await applyBingWallpaper(next);
+}
+
+function setBingSwitchMode(mode) {
+  saveBingSwitchMode(mode);
+  // 更新 UI 选中状态
+  document.querySelectorAll('.bing-switch-radio').forEach(el => {
+    el.classList.toggle('active', el.dataset.mode === mode);
+  });
+  // 重启定时器
+  _startBingTimer();
+}
+
+function _startBingTimer() {
+  // 清除旧定时器
+  if (_bingTimerId) {
+    clearInterval(_bingTimerId);
+    _bingTimerId = null;
+  }
+
+  const mode = getBingSwitchMode();
+  if (mode === 'manual') return;
+
+  // 每30秒检查一次，赶上整点
+  _bingTimerId = setInterval(_checkBingSwitch, 30000);
+  // 立即检查一次（可能正好在整点打开页面）
+  _checkBingSwitch();
+}
+
+function _checkBingSwitch() {
+  const mode = getBingSwitchMode();
+  if (mode === 'manual') return;
+
+  const now = new Date();
+  const hour = now.getHours();
+  const minute = now.getMinutes();
+
+  // 只在整点（:00）切换
+  if (minute !== 0) return;
+
+  let shouldSwitch = false;
+
+  switch (mode) {
+    case '1h':
+      // 每小时整点切换
+      if (_lastSwitchHour !== hour) {
+        shouldSwitch = true;
+        _lastSwitchHour = hour;
+      }
+      break;
+    case '6h':
+      // 0:00, 6:00, 12:00, 18:00
+      if (hour % 6 === 0 && _lastSwitchHour !== hour) {
+        shouldSwitch = true;
+        _lastSwitchHour = hour;
+      }
+      break;
+    case '12h':
+      // 0:00, 12:00
+      if (hour % 12 === 0 && _lastSwitchHour !== hour) {
+        shouldSwitch = true;
+        _lastSwitchHour = hour;
+      }
+      break;
+    case '1d':
+      // 每天 0:00 切换
+      const day = now.getDate();
+      if (hour === 0 && _lastSwitchDay !== day) {
+        shouldSwitch = true;
+        _lastSwitchDay = day;
+      }
+      break;
+  }
+
+  if (shouldSwitch) {
+    _advanceBingWallpaper();
+  }
+}
+
+// =========================================
+// 手动切换（刷新按钮与上一张）
+// =========================================
 async function refreshBingWallpaper() {
   const btn = document.getElementById('bg-bing-refresh');
   if (btn) {
@@ -140,6 +258,7 @@ async function refreshBingWallpaper() {
   const next = current >= 7 ? 0 : current + 1;
   saveBingIndex(next);
   _bingIndex = next;
+  _recordManualSwitch();
   await applyBingWallpaper(next);
   if (btn) {
     btn.disabled = false;
@@ -158,6 +277,7 @@ async function previousBingWallpaper() {
   const prev = current <= 0 ? 7 : current - 1;
   saveBingIndex(prev);
   _bingIndex = prev;
+  _recordManualSwitch();
   await applyBingWallpaper(prev);
   if (btn) {
     btn.disabled = false;
@@ -197,9 +317,16 @@ function applyBackground(mode, skipToggle) {
 
   if (mode === 'none') {
     applyBgColor(config.bgColor);
+    // 停止壁纸定时器
+    if (_bingTimerId) {
+      clearInterval(_bingTimerId);
+      _bingTimerId = null;
+    }
   } else if (mode === 'bing') {
     const idx = getBingIndex();
     applyBingWallpaper(idx);
+    // 启动壁纸定时器
+    _startBingTimer();
   }
 }
 
@@ -213,6 +340,12 @@ function initBackground() {
     const icon = document.querySelector('.bg-mode-radio[data-mode="none"] .bg-mode-icon');
     if (icon) icon.textContent = config.bgColor === 'white' ? '⬜' : '⬛';
   }
+
+  // 同步切换模式 UI 状态
+  const savedMode = getBingSwitchMode();
+  document.querySelectorAll('.bing-switch-radio').forEach(el => {
+    el.classList.toggle('active', el.dataset.mode === savedMode);
+  });
 }
 
 // 暴露到全局
@@ -220,4 +353,5 @@ window.applyBackground = applyBackground;
 window.setWallpaperBlur = setWallpaperBlur;
 window.refreshBingWallpaper = refreshBingWallpaper;
 window.previousBingWallpaper = previousBingWallpaper;
+window.setBingSwitchMode = setBingSwitchMode;
 window.initBackground = initBackground;

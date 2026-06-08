@@ -437,126 +437,15 @@ body {
     transform: rotate(30deg);
 }
 
-/* ---- HA 控制区 ---- */
-.ha-control-section {
-    padding: 16px 24px;
-}
-.ha-control-title {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 12px;
-}
-
-/* ---- 设备控制 ---- */
-.ctrl-err { color: var(--text-dim); padding: 20px; }
-.ctrl-group { margin-bottom: 4px; }
-.ctrl-group-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 16px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    font-size: 14px; font-weight: 600;
-    color: var(--text);
-    user-select: none;
-}
-.ctrl-group-header:hover { border-color: var(--accent); }
-.ctrl-count {
-    font-size: 12px; color: var(--text-dim);
-    background: rgba(139,143,165,.12); padding: 2px 8px; border-radius: 10px;
-}
-.ctrl-group-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; padding: 8px 0 0; }
-.ctrl-group-body-sm { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-
-.ctrl-card-sm {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    padding: 10px 8px;
-}
-.ctrl-card-sm .ctrl-dev-name { font-size: 12px; font-weight: 500; color: var(--text); text-align: center; }
-.ctrl-card-sm .ctrl-dev-icon { font-size: 16px; display: block; }
-.ctrl-card-sm .ctrl-dev-state { font-size: 10px; color: var(--text-dim); display: none; }
-.ctrl-offline { font-size: 10px; color: #ef4444; margin-left: 6px; }
-.ctrl-mode-label { font-size: 12px; color: var(--text-dim); }
-
-.control-grid {
+/* ============================================
+   主题设置
+   ============================================ */
+.theme-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 12px;
-    padding: 16px 24px;
-}
-.control-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.control-card .ac-name {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text);
-}
-.control-card .ac-state {
-    font-size: 12px;
-    color: var(--text-dim);
-}
-.control-card .ac-temp {
-    font-size: 28px;
-    font-weight: 700;
-    color: var(--accent);
-}
-.control-row {
-    display: flex;
-    align-items: center;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
-    flex-wrap: wrap;
+    margin-top: 8px;
 }
-.control-row label {
-    font-size: 12px;
-    color: var(--text-dim);
-    min-width: 32px;
-}
-.btn {
-    padding: 6px 14px;
-    border: 1px solid var(--card-border);
-    border-radius: 6px;
-    background: var(--card-bg);
-    color: var(--text);
-    font-size: 13px;
-    cursor: pointer;
-    transition: background .2s, border-color .2s;
-}
-.btn:hover { border-color: var(--accent); }
-.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn.off { background: #3a3d50; border-color: #3a3d50; }
-.btn.on  { background: var(--success); border-color: var(--success); color: #000; }
-
-.toggle-sw {
-    width: 48px; height: 26px;
-    background: #3a3d50;
-    border-radius: 13px;
-    position: relative;
-    cursor: pointer;
-    transition: background .3s;
-    flex-shrink: 0;
-}
-.toggle-sw.on { background: var(--success); }
-.toggle-sw::after {
-    content: '';
-    position: absolute;
-    top: 3px; left: 3px;
-    width: 20px; height: 20px;
-    background: #fff;
-    border-radius: 50%;
-    transition: transform .3s;
-}
-.toggle-sw.on::after { transform: translateX(22px); }
-
-/* ---- Dashboard Grid ---- */
 .dashboard {
     display: flex;
     flex-direction: column;
@@ -902,88 +791,36 @@ body {
     flex: 1;
 }
 
-.settings-result {
-    margin: 10px 0;
-    font-size: 13px;
-}
-.settings-success {
-    color: var(--success);
-}
-.settings-error {
-    color: #ef4444;
-}
-.settings-info {
-    color: var(--text-dim);
+/* 必应自动切换模式 */
+.bing-switch-list {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
 }
 
-/* ---- 实体列表 ---- */
-.entities-list {
-    margin-bottom: 14px;
-}
-.entity-group {
-    margin-bottom: 6px;
-}
-.entity-group-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
+.bing-switch-radio {
+    flex: 1;
+    text-align: center;
+    padding: 6px 4px;
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
+    transition: border-color .2s, color .2s, background .2s;
     user-select: none;
+    line-height: 1.2;
 }
-.entity-group-header:hover {
-    border-color: var(--accent);
-}
-.entity-count {
-    font-size: 11px;
-    color: var(--text-dim);
-    background: rgba(139,143,165,.12);
-    padding: 2px 7px;
-    border-radius: 8px;
-}
-.entity-group-body {
-    padding: 4px 0;
-}
-.entity-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
-    cursor: pointer;
-    border-radius: 6px;
-    transition: background .15s;
-}
-.entity-item:hover {
-    background: rgba(255,255,255,.04);
-}
-.entity-checkbox {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent);
-    cursor: pointer;
-}
-.entity-name {
-    font-size: 13px;
+.bing-switch-radio:hover {
+    border-color: var(--text-dim);
     color: var(--text);
-    flex: 1;
-    word-break: break-all;
-    overflow-wrap: break-word;
-    min-width: 0;
 }
-.entity-id {
-    font-size: 11px;
-    color: var(--text-dim);
-    word-break: break-all;
-    overflow-wrap: break-word;
-    flex-shrink: 0;
-    max-width: 160px;
+.bing-switch-radio.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(54,162,235,.08);
 }
 
 /* ============================================
@@ -1019,6 +856,13 @@ body {
     height: 48px;
     border-radius: 6px;
     margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
 }
 
 .theme-swatch-name {
