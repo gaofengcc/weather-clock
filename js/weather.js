@@ -75,7 +75,7 @@ function updateClock() {
     const mon = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
     const wd = WEEK_DAYS[now.getDay()];
-    const dateEl = document.getElementById('wc-date');
+    const dateEl = document.getElementById('header-date');
     if (dateEl) dateEl.textContent = `${y}年${mon}月${d}日 ${wd}`;
 
     // 翻页时钟

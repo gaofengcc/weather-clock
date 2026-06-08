@@ -7,10 +7,11 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="bg-wallpaper"></div>
 <div class="app">
     <div class="weather-header">
         <div class="header-left">
-            <h1 class="weather-title">天气时钟</h1>
+            <div class="header-date" id="header-date"></div>
             <nav class="header-tabs" id="header-tabs">
                 <button class="header-tab active" data-tab="weather">天气时钟</button>
                 <button class="header-tab" data-tab="ha">HA控制</button>
@@ -21,7 +22,6 @@
     <main class="dashboard" id="weather-container">
         <div class="weather-page weather-clock">
             <div class="wc-clock-section">
-                <div class="wc-date" id="wc-date"></div>
                 <div class="wc-flip-clock" id="flip-clock"></div>
             </div>
             <div class="wc-weather-row">
@@ -48,11 +48,112 @@
         <button class="settings-close-btn" id="settings-close-btn">✕</button>
     </div>
     <div class="settings-tabs">
-        <button class="settings-tab active" data-stab="ha">HA 配置</button>
+        <button class="settings-tab active" data-stab="theme">主题</button>
+        <button class="settings-tab" data-stab="ha">HA 配置</button>
         <button class="settings-tab" data-stab="about">关于</button>
     </div>
     <div class="settings-content">
-        <div class="settings-tab-page active" id="stab-ha">
+        <div class="settings-tab-page active" id="stab-theme">
+            <!-- 色彩方案 -->
+            <div class="settings-group">
+                <label class="settings-label">色彩方案</label>
+                <div class="theme-grid" id="theme-grid">
+                    <div class="theme-swatch active" data-theme="deep-blue">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0f1117,#1a1d27,#36a2eb)"></div>
+                        <div class="theme-swatch-name">深邃蓝</div>
+                        <div class="theme-swatch-desc">冷静科技</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="warm-orange">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#14110c,#1f1a14,#f59e0b)"></div>
+                        <div class="theme-swatch-name">暖阳橙</div>
+                        <div class="theme-swatch-desc">温暖明亮</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="jade-green">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0c1410,#141f1a,#10b981)"></div>
+                        <div class="theme-swatch-name">翡翠绿</div>
+                        <div class="theme-swatch-desc">清新自然</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="twilight-purple">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0f0c1c,#1a1427,#8b5cf6)"></div>
+                        <div class="theme-swatch-name">暮光紫</div>
+                        <div class="theme-swatch-desc">典雅神秘</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="flame-red">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#1c0c0c,#271414,#ef4444)"></div>
+                        <div class="theme-swatch-name">烈焰红</div>
+                        <div class="theme-swatch-desc">热情活力</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="cyber-cyan">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#0a0f14,#141924,#06b6d4)"></div>
+                        <div class="theme-swatch-name">极客青</div>
+                        <div class="theme-swatch-desc">赛博科技</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="mono-black">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#000,#111,#333)"></div>
+                        <div class="theme-swatch-name">纯黑</div>
+                        <div class="theme-swatch-desc">极简纯粹</div>
+                    </div>
+                    <div class="theme-swatch" data-theme="pure-white">
+                        <div class="theme-swatch-preview" style="background:linear-gradient(135deg,#fff,#eee,#ddd)"></div>
+                        <div class="theme-swatch-name">纯白</div>
+                        <div class="theme-swatch-desc">明亮简洁</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 背景模式 -->
+            <div class="settings-group">
+                <label class="settings-label">背景模式</label>
+                <div class="bg-mode-list">
+                    <div class="bg-mode-radio active" data-mode="none">
+                        <span class="bg-mode-icon">⬛</span>
+                        <span class="bg-mode-label">无背景</span>
+                    </div>
+                    <div class="bg-mode-radio" data-mode="bing">
+                        <span class="bg-mode-icon">🖼️</span>
+                        <span class="bg-mode-label">必应壁纸</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 壁纸模糊 -->
+            <div class="settings-group" id="bg-opacity-row" style="display:none">
+                <label class="settings-label">壁纸模糊</label>
+                <div class="opacity-control">
+                    <input type="range" id="bg-opacity-slider" class="opacity-slider"
+                           min="0" max="100" value="0">
+                    <span class="opacity-value" id="bg-opacity-value">0%</span>
+                </div>
+                <div class="opacity-hint">
+                    <span>0% 清晰</span>
+                    <span>100% 模糊</span>
+                </div>
+            </div>
+
+            <!-- 磨砂程度 -->
+            <div class="settings-group">
+                <label class="settings-label">磨砂程度</label>
+                <div class="opacity-control">
+                    <input type="range" id="glass-opacity-slider" class="opacity-slider"
+                           min="0" max="100" value="60">
+                    <span class="opacity-value" id="glass-opacity-value">60%</span>
+                </div>
+                <div class="opacity-hint">
+                    <span>0% 清晰</span>
+                    <span>100% 强磨砂</span>
+                </div>
+            </div>
+
+            <!-- 必应刷新 -->
+            <div class="settings-group" id="bg-bing-row" style="display:none">
+                <div class="bing-btn-row">
+                    <button class="settings-btn" id="bg-bing-prev">◀ 上一张</button>
+                    <button class="settings-btn" id="bg-bing-refresh">🔄 换一张</button>
+                </div>
+            </div>
+
+        </div>
+        <div class="settings-tab-page" id="stab-ha">
             <div class="settings-group">
                 <label class="settings-label">HA 服务器地址</label>
                 <input class="settings-input" id="ha-url" type="text" placeholder="http://192.168.100.5:8123">
@@ -95,12 +196,16 @@
     </div>
 </div>
 
+<script src="js/themes.js"></script>
+<script src="js/background.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/dashboard.js"></script>
 <script src="js/settings.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+    initThemes();
+    initBackground();
     initWeatherPage();
     initSettings();
     initHaControl();

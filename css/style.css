@@ -12,9 +12,24 @@
     --success: #00e396;
     --radius: 12px;
     --shadow: 0 4px 24px rgba(0,0,0,.3);
+    --glass-blur: 18px;
+    --wallpaper-blur: 0px;
+    --glass-bg: rgba(0,0,0,0.04);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+#bg-wallpaper {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    filter: blur(var(--wallpaper-blur, 0px));
+    transition: filter 0.4s ease;
+}
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -50,8 +65,10 @@ body {
     justify-content: center;
     gap: 6px;
     padding: 24px 32px;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur, 20px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 20px));
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(0,0,0,.4);
 }
@@ -60,7 +77,7 @@ body {
     position: relative;
     width: 144px;
     height: 252px;
-    background: #1e2230;
+    background: var(--card-bg);
     border-radius: 16px;
     box-shadow: 0 2px 24px rgba(0,0,0,.35);
     perspective: 600px;
@@ -73,7 +90,7 @@ body {
     width: 100%;
     height: 50%;
     overflow: hidden;
-    background: #1e2230;
+    background: var(--card-bg);
 }
 
 .flip-digit-top {
@@ -92,7 +109,7 @@ body {
     font-family: 'Courier New', monospace;
     font-size: 156px;
     font-weight: 700;
-    color: #e8eaed;
+    color: var(--accent);
 }
 
 .flip-digit-bottom {
@@ -111,7 +128,7 @@ body {
     font-family: 'Courier New', monospace;
     font-size: 156px;
     font-weight: 700;
-    color: #e8eaed;
+    color: var(--accent);
 }
 
 /* ---- 翻牌动画元素 ---- */
@@ -123,7 +140,7 @@ body {
     height: 50%;
     overflow: hidden;
     backface-visibility: hidden;
-    background: #1e2230;
+    background: var(--card-bg);
 }
 
 .flip-card-top {
@@ -145,7 +162,7 @@ body {
     font-family: 'Courier New', monospace;
     font-size: 156px;
     font-weight: 700;
-    color: #e8eaed;
+    color: var(--accent);
 }
 
 .flip-card-bottom {
@@ -167,7 +184,7 @@ body {
     font-family: 'Courier New', monospace;
     font-size: 156px;
     font-weight: 700;
-    color: #e8eaed;
+    color: var(--accent);
 }
 
 .flip-colon {
@@ -182,14 +199,12 @@ body {
     animation: wc-blink 1s steps(1) infinite;
 }
 
-.wc-date {
-    font-size: 20px;
-    color: var(--text-dim);
-    letter-spacing: 2px;
-    font-weight: 600;
-    text-align: center;
-    margin-bottom: 10px;
+.wc-clock-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
+
 
 @keyframes wc-blink {
     0%, 100% { opacity: 1; }
@@ -206,8 +221,10 @@ body {
 /* 当前天气 */
 .wc-current-tile {
     flex: 0 0 calc(2 / 7 * 100% - 14px);
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur, 18px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 18px));
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 14px;
     padding: 16px 20px;
     box-shadow: var(--shadow);
@@ -245,8 +262,10 @@ body {
 
 .wc-forecast-card {
     flex: 1;
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur, 16px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 16px));
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 14px;
     padding: 16px 14px;
     box-shadow: var(--shadow);
@@ -325,7 +344,6 @@ body {
     .flip-card-bottom .digit-char {
         height: 108px; line-height: 108px; font-size: 64px; top: -54px;
     }
-    .wc-date { font-size: 16px; }
 }
 
 /* ============================================
@@ -334,6 +352,8 @@ body {
 .app {
     max-width: 100%;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
 }
 
 .weather-header {
@@ -341,8 +361,10 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 16px 24px;
-    border-bottom: 1px solid var(--card-border);
-    background: var(--card-bg);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur, 14px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
 }
 
 .header-left {
@@ -384,10 +406,18 @@ body {
     pointer-events: none;
 }
 
-.weather-title {
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: .3px;
+.header-date {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--text);
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 10px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur, 14px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 14px));
+    white-space: nowrap;
 }
 
 .gear-btn {
@@ -864,6 +894,14 @@ body {
     border-color: #ef4444;
 }
 
+.bing-btn-row {
+    display: flex;
+    gap: 10px;
+}
+.bing-btn-row .settings-btn {
+    flex: 1;
+}
+
 .settings-result {
     margin: 10px 0;
     font-size: 13px;
@@ -946,4 +984,147 @@ body {
     overflow-wrap: break-word;
     flex-shrink: 0;
     max-width: 160px;
+}
+
+/* ============================================
+   主题设置
+   ============================================ */
+.theme-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.theme-swatch {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 10px;
+    padding: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .2s, transform .15s;
+}
+.theme-swatch:hover {
+    border-color: var(--text-dim);
+    transform: translateY(-1px);
+}
+.theme-swatch.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(var(--accent-rgb, 54, 162, 235), .25);
+}
+
+.theme-swatch-preview {
+    width: 100%;
+    height: 48px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+
+.theme-swatch-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+}
+
+.theme-swatch-desc {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.2;
+}
+
+/* ============================================
+   背景设置
+   ============================================ */
+.bg-mode-list {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.bg-mode-radio {
+    flex: 1;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 10px;
+    padding: 12px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .2s;
+    user-select: none;
+}
+.bg-mode-radio:hover {
+    border-color: var(--text-dim);
+}
+.bg-mode-radio.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px rgba(var(--accent-rgb, 54, 162, 235), .15);
+}
+
+.bg-mode-icon {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.bg-mode-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* 透明度滑块 */
+.opacity-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.opacity-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--card-border);
+    outline: none;
+    cursor: pointer;
+}
+.opacity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 6px rgba(0,0,0,.3);
+    cursor: pointer;
+}
+.opacity-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 6px rgba(0,0,0,.3);
+    cursor: pointer;
+}
+
+.opacity-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: right;
+}
+
+.opacity-hint {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
 }
