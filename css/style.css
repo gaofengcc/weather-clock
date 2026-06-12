@@ -3,6 +3,7 @@
    ============================================ */
 
 :root {
+    color-scheme: dark;
     --bg: #0f1117;
     --card-bg: #1a1d27;
     --card-border: #2a2d3a;
@@ -977,3 +978,122 @@ body {
     color: var(--text-dim);
     margin-top: 2px;
 }
+
+/* ============================================
+   屏幕保护 — 设置 UI & 效果样式
+   ============================================ */
+/* 开关行 */
+.ss-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+}
+.ss-toggle-label {
+    font-size: 14px;
+    color: var(--text);
+}
+
+/* iOS 风格开关 */
+.ss-switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+.ss-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.ss-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: rgba(255,255,255,0.2);
+    border-radius: 24px;
+    transition: background 0.3s;
+}
+.ss-slider::before {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 2px;
+    bottom: 2px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+.ss-switch input:checked + .ss-slider {
+    background: #34c759;
+}
+.ss-switch input:checked + .ss-slider::before {
+    transform: translateX(20px);
+}
+
+/* 模式说明 */
+.ss-desc {
+    padding: 10px 12px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+/* 超时时间选择 */
+.ss-timeout-list {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+}
+.ss-timeout-radio {
+    flex: 1;
+    text-align: center;
+    padding: 8px 4px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+    user-select: none;
+    line-height: 1.2;
+}
+.ss-timeout-radio:hover {
+    border-color: var(--text-dim);
+    color: var(--text);
+}
+.ss-timeout-radio.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(54,162,235,.08);
+}
+
+/* ── 全黑屏时钟叠加层 ── */
+.ss-clocksaver-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000;
+    cursor: pointer;
+}
+
+/* 屏幕上随机移动的时:分文字 */
+.ss-clocksaver-clock {
+    position: absolute;
+    font-size: clamp(72px, 27vmin, 300px);
+    font-weight: 700;
+    color: var(--accent, #36a2eb);
+    font-family: 'Courier New', 'Consolas', monospace;
+    user-select: none;
+    pointer-events: none;
+    white-space: nowrap;
+}
+

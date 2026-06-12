@@ -44,6 +44,7 @@
     </div>
     <div class="settings-tabs">
         <button class="settings-tab active" data-stab="theme">主题</button>
+        <button class="settings-tab" data-stab="screensaver">屏保</button>
         <button class="settings-tab" data-stab="about">关于</button>
     </div>
     <div class="settings-content">
@@ -156,11 +157,39 @@
             </div>
 
         </div>
+        <div class="settings-tab-page" id="stab-screensaver">
+            <!-- 屏保开关 -->
+            <div class="settings-group">
+                <label class="settings-label">屏保</label>
+                <div class="ss-toggle-row">
+                    <span class="ss-toggle-label">启用屏保</span>
+                    <label class="ss-switch">
+                        <input type="checkbox" id="ss-toggle" checked>
+                        <span class="ss-slider"></span>
+                    </label>
+                </div>
+                <div class="ss-desc" id="ss-desc">
+                    <span id="ss-desc-text">5 分钟无操作 → 全黑屏仅显示时:分 → 每分钟随机移位防烧屏。<br>双击屏幕可唤醒退出屏保；亮屏时双击直接进入屏保。</span>
+                </div>
+            </div>
+
+            <!-- 超时时间 -->
+            <div class="settings-group" id="ss-timeout-group">
+                <label class="settings-label">超时时间</label>
+                <div class="ss-timeout-list" id="ss-timeout-list">
+                    <div class="ss-timeout-radio" data-sec="20">20秒</div>
+                    <div class="ss-timeout-radio" data-sec="60">1分钟</div>
+                    <div class="ss-timeout-radio" data-sec="120">2分钟</div>
+                    <div class="ss-timeout-radio active" data-sec="300">5分钟</div>
+                    <div class="ss-timeout-radio" data-sec="1800">30分钟</div>
+                </div>
+            </div>
+        </div>
         <div class="settings-tab-page" id="stab-about">
             <div class="settings-group">
                 <p style="color:var(--text-dim);font-size:14px;line-height:1.8">
                     <strong style="color:var(--text)">天气时钟</strong><br>
-                    版本 2.0.0<br><br>
+                    版本 2.0.1<br><br>
                     纯静态天气时钟看板，壁纸来自必应每日精选。<br><br>
                     <span style="font-size:12px">天气数据来源：Open-Meteo（免费开源）<br>
                     壁纸来源：必应每日壁纸 · bing.biturl.top</span>
@@ -175,12 +204,14 @@
 <script src="js/utils.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/screensaver.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     initThemes();
     initBackground();
     initWeatherPage();
     initSettings();
+    initScreensaver();
 });
 </script>
 </body>
